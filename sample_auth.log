@@ -1,3 +1,9 @@
+Dec  7 00:30:00 server sshd[930]: Failed password for root from 198.51.100.200 port 430 ssh2
+Dec  7 00:30:30 server sshd[930]: Failed password for root from 198.51.100.200 port 530 ssh2
+Dec  7 00:40:00 server sshd[940]: Failed password for root from 198.51.100.200 port 440 ssh2
+Dec  7 00:40:30 server sshd[940]: Failed password for root from 198.51.100.200 port 540 ssh2
+Dec  7 00:50:00 server sshd[950]: Failed password for root from 198.51.100.200 port 450 ssh2
+Dec  7 00:50:30 server sshd[950]: Failed password for root from 198.51.100.200 port 550 ssh2
 Dec  7 01:10:01 server sshd[1201]: Invalid user admin from 203.0.113.45 port 51122
 Dec  7 01:10:01 server sshd[1201]: Failed password for invalid user admin from 203.0.113.45 port 51122 ssh2
 Dec  7 01:10:04 server sshd[1203]: Failed password for invalid user oracle from 203.0.113.45 port 51130 ssh2
