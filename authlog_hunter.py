@@ -7,6 +7,7 @@ Finds:
   - Top attacking IPs and most-targeted usernames
   - Brute-force sources (many failures from one IP)
   - Possible compromises: a successful login from an IP that failed first
+  - Maps findings to MITRE ATT&CK (T1110.001, T1110.003, T1078, T1021.004)
 
 Usage:
   python3 authlog_hunter.py /var/log/auth.log
@@ -60,6 +61,52 @@ def parse_lines(lines):
                 break
 
 
+# MITRE ATT&CK techniques this tool can detect
+MITRE = {
+    "T1110.001": ("Brute Force: Password Guessing",
+                  "https://attack.mitre.org/techniques/T1110/001/"),
+    "T1110.003": ("Brute Force: Password Spraying",
+                  "https://attack.mitre.org/techniques/T1110/003/"),
+    "T1078": ("Valid Accounts",
+              "https://attack.mitre.org/techniques/T1078/"),
+    "T1021.004": ("Remote Services: SSH",
+                  "https://attack.mitre.org/techniques/T1021/004/"),
+}
+
+# An IP that tries at least this many different usernames looks like spraying
+SPRAY_USER_COUNT = 3
+
+
+def map_to_mitre(brute_force, users_per_ip, suspicious):
+    """Turn raw findings into MITRE ATT&CK-tagged findings."""
+    findings = []
+
+    for ip, failures in brute_force.items():
+        users = users_per_ip.get(ip, set())
+        if len(users) >= SPRAY_USER_COUNT:
+            tid = "T1110.003"
+            detail = f"{failures} failures across {len(users)} usernames"
+        else:
+            tid = "T1110.001"
+            detail = f"{failures} failures against {', '.join(sorted(users))}"
+        findings.append({"technique": tid, "name": MITRE[tid][0],
+                         "url": MITRE[tid][1], "ip": ip,
+                         "severity": "medium", "detail": detail})
+
+    for e in suspicious:
+        for tid in ("T1078", "T1021.004"):
+            findings.append({
+                "technique": tid, "name": MITRE[tid][0], "url": MITRE[tid][1],
+                "ip": e["ip"], "severity": "high",
+                "detail": f"{e['user']} logged in via {e['method']} at "
+                          f"{e['time']} after failed attempts",
+            })
+
+    # High severity first
+    findings.sort(key=lambda f: f["severity"] != "high")
+    return findings
+
+
 def analyze(events, threshold):
     failed_by_ip = Counter()
     users_tried = Counter()
@@ -92,6 +139,7 @@ def analyze(events, threshold):
                              if ip in brute_force},
         "successful_logins": accepted,
         "possible_compromises": suspicious,
+        "mitre_findings": map_to_mitre(brute_force, users_per_ip, suspicious),
     }
 
 
@@ -122,6 +170,16 @@ def print_report(r, threshold):
         print("  none")
     for e in r["possible_compromises"]:
         print(f"  {e['time']}  user={e['user']}  ip={e['ip']}  method={e['method']}")
+
+    print(f"\nMITRE ATT&CK mapping:")
+    if not r["mitre_findings"]:
+        print("  no techniques detected")
+    for f in r["mitre_findings"]:
+        print(f"  [{f['severity'].upper():<6}] {f['technique']:<10} {f['name']}")
+        print(f"           ip={f['ip']}  {f['detail']}")
+    techniques = sorted({f["technique"] for f in r["mitre_findings"]})
+    if techniques:
+        print(f"\n  Techniques observed: {', '.join(techniques)}")
     print(line)
 
 

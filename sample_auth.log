@@ -9,3 +9,8 @@ Dec  7 01:12:30 server sshd[1300]: Failed password for jdoe from 198.51.100.7 po
 Dec  7 01:12:41 server sshd[1302]: Accepted password for jdoe from 198.51.100.7 port 40230 ssh2
 Dec  7 01:20:00 server sshd[1400]: Accepted publickey for jdoe from 192.168.1.20 port 55000 ssh2
 Dec  7 01:25:10 server sshd[1500]: Failed password for root from 192.0.2.99 port 33333 ssh2
+Dec  7 01:25:11 server sshd[1501]: Failed password for root from 192.0.2.99 port 33341 ssh2
+Dec  7 01:25:12 server sshd[1502]: Failed password for root from 192.0.2.99 port 33342 ssh2
+Dec  7 01:25:13 server sshd[1503]: Failed password for root from 192.0.2.99 port 33343 ssh2
+Dec  7 01:25:14 server sshd[1504]: Failed password for root from 192.0.2.99 port 33344 ssh2
+Dec  7 01:25:15 server sshd[1505]: Failed password for root from 192.0.2.99 port 33345 ssh2
